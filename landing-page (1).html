@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Beverage Formulator — Early Access</title>
+<meta name="description" content="A professional formulation tool for protein beverage developers. DIAAS-scored blends, aminoacidemia kinetics, commercial format ceilings, and competitive benchmarking.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg-raised: #141414;
+  --surface: #1a1a1a;
+  --border: #252525;
+  --border-bright: #3a3a3a;
+  --text: #f5f5f0;
+  --text-dim: #a8a8a0;
+  --text-muted: #6a6a60;
+  --accent: #d4ff47;
+  --accent-dim: #6b7a1f;
+  --blue: #60a5fa;
+  --amber: #fbbf24;
+  --red: #ef4444;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(212, 255, 71, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 60%, rgba(96, 165, 250, 0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; }
+
+/* NAV */
+nav {
+  padding: 24px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 20px var(--accent);
+  animation: pulse 3s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+nav .tag-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* HERO */
+.hero {
+  padding: 80px 0 100px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.hero-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-label::before {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--accent);
+}
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(48px, 7vw, 84px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -2.5px;
+  margin-bottom: 32px;
+}
+h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-dim);
+  margin-bottom: 40px;
+  max-width: 540px;
+}
+.hero-cta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #0a0a0a;
+  padding: 16px 32px;
+  border: none;
+  border-radius: 100px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  background: #e8ff6a;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(212, 255, 71, 0.3);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  padding: 16px 24px;
+  border: 1px solid var(--border-bright);
+  border-radius: 100px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); }
+
+/* Hero visual */
+.hero-visual {
+  position: relative;
+  padding: 28px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--bg-raised) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+}
+.hero-visual::before {
+  content: 'LIVE KINETICS';
+  position: absolute;
+  top: 14px; right: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 4px 8px;
+  background: var(--accent);
+  color: #0a0a0a;
+  border-radius: 4px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+.chart-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.chart-heading {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+.chart-stats {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.chart-stat .val {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+.chart-stat .lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* PROBLEM STATEMENT */
+.problem {
+  padding: 80px 0;
+  border-top: 1px solid var(--border);
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.problem-heading {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 4.5vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  margin-bottom: 28px;
+  max-width: 900px;
+  font-weight: 400;
+}
+.problem-heading em {
+  font-style: italic;
+  color: var(--accent);
+}
+.problem-body {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 720px;
+  line-height: 1.65;
+}
+
+/* FEATURES */
+.features {
+  padding: 100px 0;
+  border-top: 1px solid var(--border);
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 60px;
+}
+.feature {
+  padding: 36px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: border-color 0.3s;
+  position: relative;
+}
+.feature:hover { border-color: var(--accent-dim); }
+.feature-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.feature h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+.feature p {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.feature-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  background: rgba(212, 255, 71, 0.1);
+  border: 1px solid rgba(212, 255, 71, 0.2);
+  border-radius: 4px;
+  color: var(--accent);
+  margin-top: 6px;
+  margin-right: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* WHO */
+.who {
+  padding: 100px 0;
+  border-top: 1px solid var(--border);
+}
+.who-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+}
+.who-col {
+  padding: 32px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+.who-col.yes {
+  background: linear-gradient(180deg, rgba(212, 255, 71, 0.05), transparent);
+  border-color: rgba(212, 255, 71, 0.2);
+}
+.who-col.no {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.who-col h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.who-col ul { list-style: none; padding: 0; }
+.who-col li {
+  padding: 10px 0;
+  color: var(--text-dim);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.who-col li:last-child { border-bottom: 0; }
+.check { color: var(--accent); flex-shrink: 0; font-weight: 600; }
+.cross { color: var(--text-muted); flex-shrink: 0; }
+
+/* SIGNUP */
+.signup {
+  padding: 100px 0 120px;
+  border-top: 1px solid var(--border);
+}
+.signup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.signup-copy h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 4.5vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+  font-weight: 400;
+}
+.signup-copy h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.signup-copy p {
+  color: var(--text-dim);
+  font-size: 17px;
+  margin-bottom: 20px;
+  line-height: 1.65;
+}
+.signup-steps {
+  list-style: none;
+  padding: 0;
+  margin-top: 32px;
+  counter-reset: step;
+}
+.signup-steps li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  counter-increment: step;
+}
+.signup-steps li:last-child { border-bottom: 0; }
+.signup-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
+  padding-top: 2px;
+  letter-spacing: 1px;
+}
+.signup-steps span {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* FORM */
+.form-box {
+  padding: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  position: sticky;
+  top: 40px;
+}
+.form-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  display: block;
+}
+.form-title {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.form-desc {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 15px;
+  transition: border-color 0.2s;
+  resize: vertical;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-group textarea { min-height: 80px; }
+.form-submit {
+  width: 100%;
+  margin-top: 10px;
+  padding: 15px;
+  background: var(--accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.form-submit:hover {
+  background: #e8ff6a;
+  transform: translateY(-1px);
+}
+.form-footnote {
+  margin-top: 14px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+.form-success {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.form-success.active { display: block; }
+.form-success .checkmark {
+  font-size: 48px;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.form-success h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.form-success p {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* FOOTER */
+footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .who-grid { grid-template-columns: 1fr; }
+  .signup-grid { grid-template-columns: 1fr; gap: 40px; }
+  .form-box { position: static; }
+}
+
+/* Staggered reveal on load */
+.reveal { opacity: 0; transform: translateY(20px); animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+.d1 { animation-delay: 0.1s; }
+.d2 { animation-delay: 0.25s; }
+.d3 { animation-delay: 0.4s; }
+.d4 { animation-delay: 0.55s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><div class="logo-dot"></div>Formulate.studio</div>
+  <div class="tag-pill">Closed Beta · Invite Only</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-label reveal d1">Protein beverage formulation engine</div>
+        <h1 class="reveal d2">What the label<br>says versus what<br>the body <em>actually delivers</em>.</h1>
+        <p class="hero-sub reveal d3">A precision formulation tool for protein beverage developers. Model aminoacidemia kinetics in real time. Score blends by DIAAS — not total grams. Benchmark against any competitor with a single photo of their label.</p>
+        <div class="hero-cta reveal d4">
+          <a href="#signup" class="btn-primary">Request Access →</a>
+          <a href="#features" class="btn-secondary">See how it works</a>
+        </div>
+      </div>
+      <div class="hero-visual reveal d4">
+        <div class="chart-title">AMINOACIDEMIA KINETICS · 12HR WINDOW</div>
+        <div class="chart-heading">25g WPI vs 40g Whey + Casein</div>
+        <div class="chart-stats">
+          <div class="chart-stat">
+            <div class="val">143<span style="font-size:14px;color:var(--text-muted)">min</span></div>
+            <div class="lbl">Sustain duration</div>
+          </div>
+          <div class="chart-stat">
+            <div class="val">38<span style="font-size:14px;color:var(--text-muted)">%</span></div>
+            <div class="lbl">Late AUC (4-12h)</div>
+          </div>
+          <div class="chart-stat">
+            <div class="val">108</div>
+            <div class="lbl">DIAAS score</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 600 220" style="width:100%;height:auto;">
+          <defs>
+            <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d4ff47" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#d4ff47" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="curveGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- grid -->
+          <line x1="40" y1="180" x2="580" y2="180" stroke="#252525" stroke-width="1"/>
+          <line x1="40" y1="130" x2="580" y2="130" stroke="#252525" stroke-width="0.5" stroke-dasharray="2,4"/>
+          <line x1="40" y1="80" x2="580" y2="80" stroke="#252525" stroke-width="0.5" stroke-dasharray="2,4"/>
+          <line x1="220" y1="20" x2="220" y2="180" stroke="#3a3a3a" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <text x="222" y="15" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">4h</text>
+          <!-- 25g whey curve (dimmer, early peak, fast decay) -->
+          <path d="M 40 180 Q 80 120 130 85 T 180 80 Q 200 85 230 120 T 330 165 T 420 175 T 580 178 L 580 180 L 40 180 Z" fill="url(#curveGrad2)"/>
+          <path d="M 40 180 Q 80 120 130 85 T 180 80 Q 200 85 230 120 T 330 165 T 420 175 T 580 178" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5,3"/>
+          <!-- 40g blend curve (bright, extended plateau) -->
+          <path d="M 40 180 Q 80 110 130 70 T 210 50 Q 260 50 320 80 T 430 130 T 540 155 L 580 162 L 580 180 L 40 180 Z" fill="url(#curveGrad)"/>
+          <path d="M 40 180 Q 80 110 130 70 T 210 50 Q 260 50 320 80 T 430 130 T 540 155 L 580 162" fill="none" stroke="#d4ff47" stroke-width="2.5"/>
+          <!-- x-axis labels -->
+          <text x="40" y="200" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">0h</text>
+          <text x="130" y="200" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">2h</text>
+          <text x="310" y="200" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">6h</text>
+          <text x="490" y="200" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">10h</text>
+          <text x="560" y="200" fill="#6a6a60" font-family="JetBrains Mono,monospace" font-size="9">12h</text>
+          <!-- labels -->
+          <text x="420" y="148" fill="#d4ff47" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">40g blend</text>
+          <text x="290" y="160" fill="#60a5fa" font-family="JetBrains Mono,monospace" font-size="10">25g WPI</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="container">
+    <div class="section-label">The delivery problem</div>
+    <h2 class="problem-heading">Two products both say 20g protein on the label. One delivers a sharp anabolic signal at 90 minutes. The other <em>barely moves the needle</em>.</h2>
+    <p class="problem-body">Source selection, blend ratio, DIAAS quality, gastric release rate, and dose-dependent plateau duration all determine what actually reaches the bloodstream — and for how long. Most formulation tools stop at total grams. This one doesn't.</p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-label">What it does</div>
+    <h2 style="font-family:'Fraunces',serif;font-size:clamp(32px,4.5vw,48px);line-height:1.05;letter-spacing:-1px;font-weight:400;max-width:720px;">Three pillars no other tool combines.</h2>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-num">01 — KINETICS</div>
+        <h3>Real-time aminoacidemia modeling</h3>
+        <p>Pharmacokinetic zero-order absorption model. Select any blend, see the 12-hour blood AA curve instantly. Peak time, sustain duration, late-window AUC — calibrated to Trommelen 2023 tracer data.</p>
+        <span class="feature-tag">PK model</span>
+        <span class="feature-tag">12hr window</span>
+      </div>
+      <div class="feature">
+        <div class="feature-num">02 — QUALITY</div>
+        <h3>DIAAS-scored blends</h3>
+        <p>FAO-aligned digestible amino acid scoring across 10+ protein sources. Identify your limiting amino acid. See per-EAA pass/fail against the reference pattern. Untruncated — so whey, casein, and egg don't all cap at 100.</p>
+        <span class="feature-tag">FAO DIAAS</span>
+        <span class="feature-tag">Per-AA analysis</span>
+      </div>
+      <div class="feature">
+        <div class="feature-num">03 — COMPETITIVE</div>
+        <h3>Label-photo benchmarking</h3>
+        <p>Upload a competitor's nutrition label. OCR extracts their numbers automatically. Side-by-side kinetics overlay shows exactly where your formula wins on peak speed, sustain duration, and anabolic signal strength.</p>
+        <span class="feature-tag">OCR</span>
+        <span class="feature-tag">Auto-extract</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="who">
+  <div class="container">
+    <div class="section-label">Who this is for</div>
+    <h2 style="font-family:'Fraunces',serif;font-size:clamp(32px,4.5vw,48px);line-height:1.05;letter-spacing:-1px;font-weight:400;">This is a tool for practitioners — not a consumer app.</h2>
+    <div class="who-grid">
+      <div class="who-col yes">
+        <h3>✦ Built for</h3>
+        <ul>
+          <li><span class="check">✓</span> Food scientists formulating RTD protein beverages</li>
+          <li><span class="check">✓</span> Brand founders developing new product lines</li>
+          <li><span class="check">✓</span> R&amp;D teams at CPG companies</li>
+          <li><span class="check">✓</span> Co-manufacturers needing directional analysis</li>
+          <li><span class="check">✓</span> Sports nutrition and clinical nutrition product developers</li>
+          <li><span class="check">✓</span> Regulatory and labeling specialists</li>
+        </ul>
+      </div>
+      <div class="who-col no">
+        <h3>○ Not built for</h3>
+        <ul>
+          <li><span class="cross">—</span> General consumers looking for diet advice</li>
+          <li><span class="cross">—</span> Personal trainers planning client nutrition</li>
+          <li><span class="cross">—</span> Students completing nutrition coursework</li>
+          <li><span class="cross">—</span> Fitness influencers seeking content material</li>
+          <li><span class="cross">—</span> Anyone needing medical or clinical advice</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section class="signup" id="signup">
+  <div class="container">
+    <div class="signup-grid">
+      <div class="signup-copy">
+        <div class="section-label">Early access</div>
+        <h2>Tell us what you're working on. We'll <em>reply within 24 hours</em>.</h2>
+        <p>This tool is not publicly available. Access is granted to practitioners who work in protein beverage formulation, product development, or related professional contexts.</p>
+        <p>Your submission goes directly to us. If your work is a fit, we send you a private link along with a quickstart guide. We'll follow up a week later to hear what worked, what didn't, and what's missing.</p>
+        <ul class="signup-steps">
+          <li><span>Submit the form. Takes less than 60 seconds.</span></li>
+          <li><span>We review within 24 hours — no bots, no funnels.</span></li>
+          <li><span>Fit candidates get a private link plus a quickstart guide.</span></li>
+          <li><span>Seven days later, we ask what's working.</span></li>
+        </ul>
+      </div>
+      <div class="form-box">
+        <form id="accessForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div id="formContent">
+            <span class="form-label">Request access</span>
+            <div class="form-title">Request early access</div>
+            <p class="form-desc">All fields required. We read every submission personally.</p>
+            <div class="form-group">
+              <label for="name">Your name</label>
+              <input type="text" id="name" name="name" required placeholder="Jane Chen">
+            </div>
+            <div class="form-group">
+              <label for="email">Work email</label>
+              <input type="email" id="email" name="email" required placeholder="jane@company.com">
+            </div>
+            <div class="form-group">
+              <label for="company">Company or project</label>
+              <input type="text" id="company" name="company" required placeholder="Acme Nutrition Co.">
+            </div>
+            <div class="form-group">
+              <label for="role">Your role</label>
+              <input type="text" id="role" name="role" required placeholder="R&amp;D Lead / Formulator / Founder">
+            </div>
+            <div class="form-group">
+              <label for="usecase">What are you working on?</label>
+              <textarea id="usecase" name="usecase" required placeholder="Example: Developing a GLP-1 targeted protein shake with 30g protein and added fiber."></textarea>
+            </div>
+            <button type="submit" class="form-submit">Submit Request →</button>
+            <div class="form-footnote">We don't share your info. We reply within 24 hours.</div>
+          </div>
+          <div class="form-success" id="formSuccess">
+            <div class="checkmark">✓</div>
+            <h3>Request received.</h3>
+            <p>We'll review your use case and get back to you within 24 hours. Check your inbox.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    © 2026 FORMULATE.STUDIO · PROTEIN BEVERAGE FORMULATION ENGINE · BUILT BY FOOD SCIENTISTS, FOR FOOD SCIENTISTS
+  </div>
+</footer>
+
+<script>
+document.getElementById('accessForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = this;
+  const data = new FormData(form);
+  fetch(form.action, {
+    method: 'POST',
+    body: data,
+    headers: { 'Accept': 'application/json' }
+  }).then(response => {
+    if (response.ok) {
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('formSuccess').classList.add('active');
+    } else {
+      alert('Something went wrong. Please email us directly.');
+    }
+  }).catch(() => {
+    alert('Network error. Please email us directly.');
+  });
+});
+</script>
+
+</body>
+</html>
